@@ -1,0 +1,63 @@
+# golangci-lint configuration for avdm
+# Docs: https://golangci-lint.run/usage/configuration/
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    # Correctness
+    - errcheck       # Checks for unchecked errors
+    - govet          # Reports suspicious constructs
+    - staticcheck    # Static analysis checks
+    - unused         # Checks for unused code
+
+    # Style & maintainability
+    - misspell       # Catches common spelling mistakes in comments/strings
+    - godot          # Checks that comments end with a period
+    - whitespace     # Checks for leading/trailing blank lines
+    - copyloopvar    # Detects loop variable copy issues (replaces exportloopref in Go 1.22+)
+
+    # Bugs & safety
+    - bodyclose      # Checks HTTP response body is closed
+    - gosec          # Security checks
+
+    # Complexity
+    - cyclop         # Cyclomatic complexity
+    - funlen         # Function length
+
+formatters:
+  enable:
+    - gofmt          # Checks formatting
+    - goimports      # Checks import grouping and formatting
+
+linters-settings:
+  cyclop:
+    max-complexity: 15
+
+  funlen:
+    lines: 80
+    statements: 50
+
+  godot:
+    scope: declarations
+    capital: false
+
+  gosec:
+    excludes:
+      - G304 # File path provided as taint input — acceptable for SDK path detection
+
+issues:
+  exclude-rules:
+    # Test files have relaxed rules.
+    - path: _test\.go
+      linters:
+        - funlen
+        - gosec
+        - cyclop
+
+  max-issues-per-linter: 50
+  max-same-issues: 5
